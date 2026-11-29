@@ -1,0 +1,70 @@
+{
+  "project": "GrantPulse",
+  "feature": "Expense Approval Security",
+  "security_policy": {
+    "prevent_self_approval": true,
+    "require_authorized_approver": true,
+    "allowed_roles": [
+      "admin",
+      "approver"
+    ],
+    "required_expense_status": "submitted",
+    "approved_status": "approved"
+  },
+  "rules": [
+    {
+      "condition": "creator_id == approver_id",
+      "action": "reject",
+      "reason": "Users cannot approve their own expenses"
+    },
+    {
+      "condition": "approver_role_not_authorized",
+      "action": "reject",
+      "reason": "User does not have approval permissions"
+    },
+    {
+      "condition": "expense_status != submitted",
+      "action": "reject",
+      "reason": "Expense is not awaiting approval"
+    },
+    {
+      "condition": "all_security_checks_pass",
+      "action": "approve",
+      "new_status": "approved"
+    }
+  ],
+  "test_scenarios": [
+    {
+      "name": "Self approval",
+      "creator_id": "USER001",
+      "approver_id": "USER001",
+      "role": "approver",
+      "status": "submitted",
+      "expected": "rejected"
+    },
+    {
+      "name": "Independent approval",
+      "creator_id": "USER001",
+      "approver_id": "USER002",
+      "role": "approver",
+      "status": "submitted",
+      "expected": "approved"
+    },
+    {
+      "name": "Unauthorized approval",
+      "creator_id": "USER001",
+      "approver_id": "USER003",
+      "role": "field_officer",
+      "status": "submitted",
+      "expected": "rejected"
+    },
+    {
+      "name": "Already approved expense",
+      "creator_id": "USER001",
+      "approver_id": "USER002",
+      "role": "approver",
+      "status": "approved",
+      "expected": "rejected"
+    }
+  ]
+}
